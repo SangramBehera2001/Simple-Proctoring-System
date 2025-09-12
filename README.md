@@ -1,121 +1,133 @@
 
----
 
 ````markdown
 # Simple Proctoring System
 
-This project is a **basic webcam-based proctoring tool** implemented in Python.  
-It monitors a test-taker in real time, detects suspicious behaviors, and logs them into a CSV file.
+## 📌 Overview
+This is a simple proctoring system implemented in **Python** using **OpenCV**.  
+It simulates basic online exam proctoring by monitoring a student’s face through the webcam.  
+
+The script can:
+- Detect whether a face is present.
+- Detect if **multiple faces** appear (suspicious behavior).
+- Detect if the student is **absent for a few seconds** (no face detected).
+- Log all events with **timestamps** into a CSV file.
+- Stop automatically after a fixed monitoring duration.
+- Optionally display the webcam feed with bounding boxes and status text.
+
+> ⚠️ This is a **demo project** for educational purposes. It is not production-grade proctoring software.
 
 ---
 
-## ✨ Features
-- **Webcam access** (via OpenCV).
-- **Face detection** in real-time:
-  - Detects if a face is present.
-  - Detects if **multiple faces** appear (possible cheating).
-  - Detects **absence** (no face for configurable seconds).
-- **Logs events with timestamps** into `proctor_log.csv`.
-- **Stops automatically** after a fixed duration (default: 2 minutes).
-- **Optional webcam preview** with bounding boxes drawn.
+## 📂 Project Files
+- `proctor.py` — main Python script  
+- `deploy.prototxt` — DNN model definition (Res10 SSD)  
+- `res10_300x300_ssd_iter_140000.caffemodel` — DNN pre-trained weights  
+- `proctor_log.csv` — log file generated at runtime  
+- `README.md` — this documentation  
 
 ---
 
 ## ⚙️ Requirements
-- Python 3.8+
-- Install dependencies:
-  ```bash
-  pip install opencv-python numpy
+- Python 3.8 or newer
+- Libraries:
+  - [opencv-python](https://pypi.org/project/opencv-python/)
+  - [numpy](https://pypi.org/project/numpy/)
+
+Install dependencies:
+```bash
+pip install opencv-python numpy
 ````
 
 ---
 
-## 🚀 How to Run
+## ▶️ How to Run
 
-### Default run (2 minutes, show webcam, absence threshold 5s)
+### 1. Default run (2 minutes monitoring, display on, absence threshold = 5s)
 
 ```bash
 python proctor.py
 ```
 
-### Custom duration, absence threshold, and hide webcam
+### 2. Custom settings
 
 ```bash
+# Run for 60 seconds, hide webcam display, absence threshold = 3 seconds
 python proctor.py --duration 60 --display 0 --absence-threshold 3
 ```
 
-### Force Haar Cascade instead of DNN (fallback mode)
+### 3. Use Haar Cascade (if DNN files are missing)
 
 ```bash
 python proctor.py --use-haar
 ```
 
-### Write this README file to disk
+### 4. Command-line options
 
-```bash
-python proctor.py --write-readme
+| Option                | Default          | Description                                  |
+| --------------------- | ---------------- | -------------------------------------------- |
+| `--duration`          | 120              | Monitoring duration in seconds               |
+| `--display`           | 1                | Show webcam feed (1 = yes, 0 = no)           |
+| `--absence-threshold` | 5                | Seconds of continuous absence before logging |
+| `--csv`               | proctor\_log.csv | CSV log file path                            |
+| `--camera-index`      | 0                | Webcam index (0 = default camera)            |
+| `--use-haar`          | (flag)           | Use Haar Cascade instead of DNN              |
+
+---
+
+## 📝 Output Log
+
+Events are logged into `proctor_log.csv` with 3 columns:
+
+```
+timestamp,event,details
+2025-09-11 17:59:34,monitor_started,duration=120s detector=OpenCV DNN (Res10 SSD)
+2025-09-11 17:59:35,face_present,single_face_detected
+2025-09-11 17:59:40,absence_started,absent_for=5s
+2025-09-11 17:59:47,absence_cleared,faces=1
+2025-09-11 18:01:34,monitor_stopped,actual_elapsed=120s configured_duration=120s
 ```
 
----
+**Events include:**
 
-## 📂 Output
-
-* **CSV log file**: `proctor_log.csv`
-  Columns: `timestamp, event, details`
-
-### Example log snippet
-
-```
-[2025-09-11 12:00:01] monitor_started duration=120s stability_frames=3 confirm_frames=2
-[2025-09-11 12:00:05] face_present single_face_detected
-[2025-09-11 12:00:20] absence_started absent_for=5s
-[2025-09-11 12:00:28] absence_cleared faces=1
-[2025-09-11 12:00:29] multiple_faces count=2
-[2025-09-11 12:02:01] monitor_stopped actual_elapsed=120s configured_duration=120s
-```
-
-Events logged include:
-
-* `monitor_started` – system begins monitoring
-* `face_present` – at least one face detected
-* `multiple_faces` – more than one face detected
-* `absence_started` – no face detected for threshold seconds
-* `absence_cleared` – face reappeared after absence
-* `monitor_stopped` – monitoring ended (timeout or manual quit)
+* `monitor_started` / `monitor_stopped`
+* `face_present` (first detection of a single face)
+* `multiple_faces` (when more than one face appears)
+* `absence_started` (face absent for threshold seconds)
+* `absence_cleared` (face detected again after absence)
 
 ---
 
-## 🧠 How It Works
+## 📊 Detection Models
 
-* **OpenCV DNN (Res10 SSD)** face detector (default):
-  More robust to lighting/pose, fewer false detections than Haar.
-* **Optional Haar Cascade fallback**: older, faster but less reliable.
-* **Centroid tracking + Non-Maximum Suppression (NMS)** ensures stable face counts and avoids double-detections.
-* **Stability frames & confirm frames**: reduce false positives by requiring consistent detection across frames.
-* **Absence detection**: logs absence only if no face for *N* continuous seconds (default 5s).
+By default, the program uses the **OpenCV DNN face detector (Res10 SSD)**:
 
----
+* `deploy.prototxt` — model architecture
+* `res10_300x300_ssd_iter_140000.caffemodel` — pre-trained weights
 
-## ⚠️ Limitations
-
-* Works best under **normal lighting** with frontal/semi-frontal faces.
-* May still mis-detect in very **low-light or cluttered backgrounds**.
-* Haar Cascade mode is less robust (more false alarms).
-* This is a **demo**: a production proctoring system would add:
-
-  * Liveness detection (anti-photo/spoofing)
-  * Gaze/head pose tracking
-  * Encrypted & secure logging
-  * Stronger models (YOLO, RetinaFace, etc.)
+If these files are not present, you can run with `--use-haar` to use OpenCV’s built-in **Haar Cascade** model (less accurate, more false positives).
 
 ---
 
-## 👨‍💻 Author Notes
+## 🚀 Demo Flow (what to show in presentation)
 
-This project demonstrates a **basic proctoring pipeline**:
-capturing webcam → detecting faces → logging suspicious events → stopping after set duration.
+1. Start script → log shows `monitor_started`.
+2. Sit in front of camera → log `face_present`.
+3. Move away for >5 seconds → log `absence_started`.
+4. Return → log `absence_cleared` + `face_present`.
+5. Bring another person → log `multiple_faces`.
+6. Quit (press `q`) → log `monitor_stopped`.
 
-It is designed as a **simple assignment** for learning, not as a production tool.
+---
+
+## ⚠️ Notes & Limitations
+
+* This is a **basic simulation**, not a production-ready system.
+* No liveness detection, anti-spoofing, or secure data handling.
+* False positives/negatives may occur (e.g., due to lighting or background objects).
+* Designed for **learning and demonstration purposes only**.
+
+---
 
 ```
 
