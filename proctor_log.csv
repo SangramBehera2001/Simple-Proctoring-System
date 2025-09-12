@@ -1,0 +1,43 @@
+timestamp,event,details
+2025-09-11 15:44:20,monitor_started,duration=120s detector=OpenCV DNN (Res10 SSD)
+2025-09-11 15:44:21,face_present,single_face_detected
+2025-09-11 17:59:34,monitor_started,duration=120s detector=OpenCV DNN (Res10 SSD)
+2025-09-11 17:59:35,face_present,single_face_detected
+2025-09-11 18:09:06,monitor_started,duration=120s detector=OpenCV DNN (Res10 SSD)
+2025-09-11 18:09:07,face_present,single_face_detected
+2025-09-11 18:09:32,absence_started,absent_for=5s
+2025-09-11 18:09:35,absence_cleared,faces=1
+2025-09-11 18:09:35,face_present,single_face_detected
+2025-09-11 18:09:48,multiple_faces,count=2
+2025-09-11 18:09:53,multiple_faces,count=2
+2025-09-11 18:09:56,multiple_faces,count=2
+2025-09-11 18:09:56,multiple_faces,count=2
+2025-09-11 18:10:16,multiple_faces,count=2
+2025-09-11 18:10:16,multiple_faces,count=2
+2025-09-11 18:10:16,multiple_faces,count=2
+2025-09-11 18:10:23,face_present,single_face_detected
+2025-09-11 18:10:24,face_present,single_face_detected
+2025-09-11 18:10:24,face_present,single_face_detected
+2025-09-11 18:10:29,face_present,single_face_detected
+2025-09-11 18:10:32,face_present,single_face_detected
+2025-09-11 18:10:50,monitor_stopped,actual_elapsed=103s configured_duration=120s
+2025-09-11 18:19:19,monitor_started,duration=120s detector=OpenCV DNN (Res10 SSD)
+2025-09-11 18:19:20,face_present,single_face_detected
+2025-09-11 18:19:28,face_present,single_face_detected
+2025-09-11 18:19:28,face_present,single_face_detected
+2025-09-11 18:19:28,face_present,single_face_detected
+2025-09-11 18:19:37,face_present,single_face_detected
+2025-09-11 18:19:43,absence_started,absent_for=5s
+2025-09-11 18:19:45,absence_cleared,faces=1
+2025-09-11 18:19:45,face_present,single_face_detected
+2025-09-11 18:19:55,monitor_stopped,actual_elapsed=35s configured_duration=120s
+2025-09-11 22:49:05,monitor_started,duration=120s detector=OpenCV DNN (Res10 SSD)
+2025-09-11 22:49:05,face_present,single_face_detected
+2025-09-11 22:49:12,face_present,single_face_detected
+2025-09-11 22:49:12,face_present,single_face_detected
+2025-09-11 22:49:12,face_present,single_face_detected
+2025-09-11 22:49:12,face_present,single_face_detected
+2025-09-11 22:49:24,absence_started,absent_for=5s
+2025-09-11 22:49:25,absence_cleared,faces=1
+2025-09-11 22:49:25,face_present,single_face_detected
+2025-09-11 22:49:31,monitor_stopped,actual_elapsed=26s configured_duration=120s
