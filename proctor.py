@@ -1,17 +1,3 @@
-#!/usr/bin/env python3
-"""
-proctor.py - Proctoring using OpenCV DNN (Res10 SSD) with robust logging
-
-Place these files in the same folder:
-  - deploy.prototxt
-  - res10_300x300_ssd_iter_140000.caffemodel
-
-Usage:
-  python proctor.py
-  python proctor.py --display 1 --absence-threshold 5 --duration 120
-  python proctor.py --use-haar
-"""
-
 import cv2
 import argparse
 import time
@@ -32,7 +18,7 @@ def timestamp():
 
 # If the CSV doesn’t exist, create it and write the header and this ensures the CSV has the columns timestamp,event,details
 def ensure_csv_header(csv_path):
-    if not os.path.exists(csv_path):
+    #if not os.path.exists(csv_path):
         with open(csv_path, 'w', newline='', encoding='utf-8') as f:
             writer = csv.writer(f)
             writer.writerow(['timestamp', 'event', 'details'])
@@ -89,10 +75,10 @@ def detect_faces_dnn(net, frame, conf_thresh=0.5):
         if conf < conf_thresh:
             continue
         box = detections[0,0,i,3:7] * np.array([w,h,w,h])
-        (startX, startY, endX, endY) = box.astype("int")
-        startX = max(0, startX); startY = max(0, startY)
-        endX = min(w-1, endX); endY = min(h-1, endY)
-        boxes.append([startX, startY, endX, endY])
+        (x1, y1, x2, y2) = box.astype("int")
+        x1 = max(0, x1); y1 = max(0, y1)
+        x2 = min(w-1, x2); y2 = min(h-1, y2)
+        boxes.append([x1, y1, x2, y2])
         scores.append(conf)
     # apply NMS
     keep = non_max_suppression(boxes, scores, threshold=0.3)
@@ -112,7 +98,7 @@ def parse_args():
     p = argparse.ArgumentParser(description='Simple Proctoring (DNN default)')
     p.add_argument('--duration', type=int, default=120, help='Monitoring duration in seconds')
     p.add_argument('--display', type=int, default=1, choices=[0,1], help='Show webcam display (1) or not (0)')
-    p.add_argument('--absence-threshold', type=int, default=5, help='Seconds of continuous no-face before logging absence')
+    p.add_argument('--absence-threshold', type=int, default=3, help='Seconds of continuous no-face before logging absence')
     p.add_argument('--csv', type=str, default='proctor_log.csv', help='CSV log file path')
     p.add_argument('--camera-index', type=int, default=0, help='cv2 camera index')
     p.add_argument('--use-haar', action='store_true', help='Use Haar cascade instead of DNN')
